@@ -1,0 +1,17 @@
+{
+  "name": "novaskill-test-task",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NovaSkill interactive report and Telegram-to-Google-Sheets integration",
+  "workspaces": [
+    "telegram-bot"
+  ],
+  "scripts": {
+    "bot:start": "npm run start --workspace=telegram-bot",
+    "bot:dev": "npm run dev --workspace=telegram-bot",
+    "check": "npm run check --workspace=telegram-bot"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

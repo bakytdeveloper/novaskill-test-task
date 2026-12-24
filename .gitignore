@@ -1,0 +1,14 @@
+node_modules/
+**/node_modules/
+.env
+.env.*
+!.env.example
+telegram-bot/credentials/
+*.log
+.DS_Store
+
+
+# IDE и локальные настройки
+.idea/
+.vscode/
+*.iml
