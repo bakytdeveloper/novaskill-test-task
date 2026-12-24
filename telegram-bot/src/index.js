@@ -14,9 +14,12 @@ if (missing.length) {
   process.exit(1);
 }
 
+const projectRoot = path.resolve(__dirname, '../..');
 const credentialsPath = process.env.GOOGLE_APPLICATION_CREDENTIALS
-  ? path.resolve(process.cwd(), process.env.GOOGLE_APPLICATION_CREDENTIALS)
-  : path.resolve(__dirname, '../credentials/service-account.json');
+  ? path.isAbsolute(process.env.GOOGLE_APPLICATION_CREDENTIALS)
+    ? process.env.GOOGLE_APPLICATION_CREDENTIALS
+    : path.resolve(projectRoot, process.env.GOOGLE_APPLICATION_CREDENTIALS)
+  : path.resolve(projectRoot, 'telegram-bot/credentials/service-account.json');
 
 if (!fs.existsSync(credentialsPath)) {
   console.error(`Google service-account key not found: ${credentialsPath}`);

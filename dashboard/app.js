@@ -52,6 +52,7 @@ function setPeriod(index) {
   $('#contacts').textContent = fmt(current.contacts);
   $('#hot').textContent = fmt(current.hot);
   $('#conversion').textContent = `${(current.hot / current.contacts * 100).toFixed(1).replace('.', ',')}%`;
+  $('#contactPerHot').textContent = `1 заявка на ${(current.contacts / current.hot).toFixed(1).replace('.', ',')} контакта`;
   $('#contactsTrend').textContent = index ? `+${Math.round((current.contacts / previous.contacts - 1) * 100)}% к прошлому месяцу` : 'Базовый период';
   $('#hotTrend').textContent = index ? `+${Math.round((current.hot / previous.hot - 1) * 100)}% к прошлому месяцу` : 'Базовый период';
   $('#chartNote').textContent = `Выбран ${current.name}: ${current.contacts} тёплых контактов и ${current.hot} горячих заявок в день. График показывает все три месяца для сравнения.`;
