@@ -1,8 +1,149 @@
-const periods=[{name:'Июнь',contacts:92,hot:9},{name:'Июль',contacts:127,hot:14},{name:'Август',contacts:176,hot:18}];
-const $=s=>document.querySelector(s);let period=0,funnel='warm';
-function fmt(n){return n.toLocaleString('ru-RU')}
-function drawChart(){const data=periods;const w=760,h=180,pad=12,max=200;const x=i=>pad+i*(w-pad*2)/2;const y=v=>h-(v/max)*(h-12);const line=key=>data.map((d,i)=>`${i?'L':'M'} ${x(i)} ${y(d[key])}`).join(' ');const area=key=>`${line(key)} L ${x(2)} ${h} L ${x(0)} ${h} Z`;let svg=`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><defs><linearGradient id="areaBlue" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#4778dc" stop-opacity=".19"/><stop offset="1" stop-color="#4778dc" stop-opacity="0"/></linearGradient></defs><path d="${area('contacts')}" fill="url(#areaBlue)"/><path d="${line('contacts')}" fill="none" stroke="#4778dc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="${line('hot')}" fill="none" stroke="#38b99b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;data.forEach((d,i)=>{svg+=`<circle cx="${x(i)}" cy="${y(d.contacts)}" r="5" fill="#fff" stroke="#4778dc" stroke-width="3"/><circle cx="${x(i)}" cy="${y(d.hot)}" r="4" fill="#fff" stroke="#38b99b" stroke-width="3"/><text x="${x(i)}" y="${h+1}" text-anchor="middle" fill="#8996a6" font-size="10">${d.name}</text>`});svg+='</svg>';$('#flowChart').innerHTML=svg}
-function setPeriod(i){period=i;document.querySelectorAll('[data-period]').forEach(b=>b.classList.toggle('selected',+b.dataset.period===i));let d=periods[i],prev=periods[Math.max(0,i-1)];$('#contacts').textContent=fmt(d.contacts);$('#hot').textContent=fmt(d.hot);$('#conversion').textContent=(d.hot/d.contacts*100).toFixed(1).replace('.',',')+'%';$('#contactsTrend').textContent=i?`+${Math.round((d.contacts/prev.contacts-1)*100)}% к прошлому месяцу`:'Базовый период';$('#hotTrend').textContent=i?`+${Math.round((d.hot/prev.hot-1)*100)}% к прошлому месяцу`:'Базовый период';$('#chartNote').textContent=`В августе поток контактов достиг 176 в день — почти вдвое выше июня. Сейчас выбран период: ${d.name}.`;drawChart()}
-function setFunnel(v){funnel=v;document.querySelectorAll('[data-funnel]').forEach(b=>b.classList.toggle('selected',b.dataset.funnel===v));let rows=v==='warm'?[['Начали диалог',64],['Оформили заказ / внесли деньги',18],['Полностью оплатили за 14 дней',7]]:[['Начали диалог',82],['Оформили заказ / внесли деньги',61],['Полностью оплатили за 14 дней',43]];$('#funnelSubtitle').textContent=v==='warm'?'Воронка тёплых контактов':'Воронка горячих заявок';$('#funnelBars').innerHTML=rows.map(([name,n])=>`<div class="funnel-row"><span class="funnel-label">${name}</span><div class="funnel-track"><div class="funnel-fill" style="width:${n}%">${n}%</div></div></div>`).join('');$('#funnelResult').textContent=v==='warm'?'7 оплат на 100 тёплых контактов':'43 оплаты на 100 горячих заявок'}
-function updateStaff(){let n=+$('#staffSlider').value;let required=10;let target=12;let coverage=Math.min(100,Math.round(n/target*100));$('#staffCount').textContent=n;$('#coverage').textContent=coverage+'%';$('#requiredStaff').textContent=required+' + 2';$('#reserve').textContent=n-target>0?'+'+(n-target):String(n-target);let title,text;if(n<target){title='Стоит протестировать гибридную модель';text='При '+n+' менеджерах расчётное покрытие потребности с резервом составляет '+coverage+'%. Базовая потребность — около 10 сотрудников; с резервом 20% ориентир составляет 12.'}else if(n===target){title='Команда покрывает расчётную потребность с резервом';text='Сценарий из 12 менеджеров покрывает базовую потребность около 10 сотрудников и предусматривает резерв около 20% на отсутствие и пиковые нагрузки.'}else{title='Есть дополнительный резерв для пиковых периодов';text='Сценарий из '+n+' менеджеров превышает ориентир 12 сотрудников с резервом. Проверьте экономику постоянного резерва и сезонную загрузку.'}$('#staffHint').textContent=text;$('#recommendTitle').textContent=title;$('#recommendText').textContent=text;$('#modalTitle').textContent=title;$('#modalBody').textContent=text+' Сохраните текущую модель на время пилота, выделите внутреннюю команду для вечернего потока и сравните скорость первого ответа, долю обработанных обращений и оплаты.'}
-document.querySelectorAll('[data-period]').forEach(b=>b.addEventListener('click',()=>setPeriod(+b.dataset.period)));document.querySelectorAll('[data-funnel]').forEach(b=>b.addEventListener('click',()=>setFunnel(b.dataset.funnel)));$('#staffSlider').addEventListener('input',updateStaff);const modal=$('#modal');function openModal(){modal.classList.add('open');modal.setAttribute('aria-hidden','false');$('#closeModal').focus()}function closeModal(){modal.classList.remove('open');modal.setAttribute('aria-hidden','true')}$('#showRecommendation').addEventListener('click',openModal);$('#closeModal').addEventListener('click',closeModal);$('#doneModal').addEventListener('click',closeModal);modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});setPeriod(0);setFunnel('warm');updateStaff();
+const periods = [
+  { name: 'Июнь', contacts: 92, hot: 9 },
+  { name: 'Июль', contacts: 127, hot: 14 },
+  { name: 'Август', contacts: 176, hot: 18 },
+];
+
+const $ = (selector) => document.querySelector(selector);
+let period = 0;
+let funnel = 'warm';
+
+function fmt(value) {
+  return value.toLocaleString('ru-RU');
+}
+
+function drawChart() {
+  const width = 760;
+  const height = 180;
+  const pad = 12;
+  const max = 200;
+  const x = (index) => pad + index * (width - pad * 2) / 2;
+  const y = (value) => height - (value / max) * (height - 12);
+  const line = (key) => periods.map((item, index) => `${index ? 'L' : 'M'} ${x(index)} ${y(item[key])}`).join(' ');
+  const area = `${line('contacts')} L ${x(2)} ${height} L ${x(0)} ${height} Z`;
+  let svg = `<svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" role="img" aria-label="Динамика контактов и горячих заявок за июнь, июль и август">
+    <defs><linearGradient id="areaBlue" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#4778dc" stop-opacity=".19"/><stop offset="1" stop-color="#4778dc" stop-opacity="0"/></linearGradient></defs>
+    <path d="${area}" fill="url(#areaBlue)"/>
+    <path d="${line('contacts')}" fill="none" stroke="#4778dc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="${line('hot')}" fill="none" stroke="#38b99b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+  periods.forEach((item, index) => {
+    const selected = index === period;
+    if (selected) {
+      svg += `<circle class="chart-selection" cx="${x(index)}" cy="${y(item.contacts)}" r="10" fill="#4778dc" fill-opacity=".12"/>`;
+    }
+    svg += `<circle cx="${x(index)}" cy="${y(item.contacts)}" r="${selected ? 6 : 5}" fill="#fff" stroke="#4778dc" stroke-width="3"/>
+      <circle cx="${x(index)}" cy="${y(item.hot)}" r="${selected ? 5 : 4}" fill="#fff" stroke="#38b99b" stroke-width="3"/>
+      <text x="${x(index)}" y="${height + 1}" text-anchor="middle" fill="${selected ? '#285fc6' : '#8996a6'}" font-weight="${selected ? '700' : '400'}" font-size="10">${item.name}</text>`;
+  });
+  $('#flowChart').innerHTML = `${svg}</svg>`;
+}
+
+function setPeriod(index) {
+  period = index;
+  document.querySelectorAll('[data-period]').forEach((button) => {
+    const active = Number(button.dataset.period) === index;
+    button.classList.toggle('selected', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+  const current = periods[index];
+  const previous = periods[Math.max(0, index - 1)];
+  $('#contacts').textContent = fmt(current.contacts);
+  $('#hot').textContent = fmt(current.hot);
+  $('#conversion').textContent = `${(current.hot / current.contacts * 100).toFixed(1).replace('.', ',')}%`;
+  $('#contactsTrend').textContent = index ? `+${Math.round((current.contacts / previous.contacts - 1) * 100)}% к прошлому месяцу` : 'Базовый период';
+  $('#hotTrend').textContent = index ? `+${Math.round((current.hot / previous.hot - 1) * 100)}% к прошлому месяцу` : 'Базовый период';
+  $('#chartNote').textContent = `Выбран ${current.name}: ${current.contacts} тёплых контактов и ${current.hot} горячих заявок в день. График показывает все три месяца для сравнения.`;
+  drawChart();
+}
+
+function setFunnel(value) {
+  funnel = value;
+  document.querySelectorAll('[data-funnel]').forEach((button) => {
+    const active = button.dataset.funnel === value;
+    button.classList.toggle('selected', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+  const rows = value === 'warm'
+    ? [['Начали диалог', 64], ['Оформили заказ / внесли деньги', 18], ['Полностью оплатили за 14 дней', 7]]
+    : [['Начали диалог', 82], ['Оформили заказ / внесли деньги', 61], ['Полностью оплатили за 14 дней', 43]];
+  $('#funnelSubtitle').textContent = value === 'warm' ? 'Воронка тёплых контактов' : 'Воронка горячих заявок';
+  $('#funnelBars').innerHTML = rows.map(([label, count]) => `<div class="funnel-row"><span class="funnel-label">${label}</span><div class="funnel-track"><div class="funnel-fill" style="width:${count}%">${count}%</div></div></div>`).join('');
+  $('#funnelResult').textContent = value === 'warm' ? '7 оплат на 100 тёплых контактов' : '43 оплаты на 100 горячих заявок';
+}
+
+function updateStaff() {
+  const managers = Number($('#staffSlider').value);
+  const workloadHours = 48;
+  const usefulHoursPerManager = 7;
+  const requiredPerShift = Math.ceil(workloadHours / usefulHoursPerManager);
+  const hoursPerManager = workloadHours / managers;
+  const coverage = Math.min(100, Math.round(managers * usefulHoursPerManager / workloadHours * 100));
+  const reserve = managers - requiredPerShift;
+  $('#staffCount').textContent = managers;
+  $('#coverage').textContent = `${coverage}%`;
+  $('#requiredStaff').textContent = String(requiredPerShift);
+  $('#reserve').textContent = reserve > 0 ? `+${reserve}` : String(reserve).replace('-', '−');
+
+  let status;
+  let title;
+  let text;
+  if (reserve < 0) {
+    status = `Дефицит: ${Math.abs(reserve)} ${Math.abs(reserve) === 1 ? 'менеджера' : 'менеджеров'} в смене`;
+    title = 'Стоит протестировать гибридную модель';
+    text = `При ${managers} менеджерах на каждого приходится около ${hoursPerManager.toFixed(1).replace('.', ',')} полезного часа нагрузки за день. Это покрывает ${coverage}% расчётного потока; для 48 часов полезной работы нужно ${requiredPerShift} менеджеров в смене.`;
+  } else if (reserve === 0) {
+    status = 'Баланс: расчётная нагрузка покрыта';
+    title = 'Сценарий покрывает расчётную нагрузку';
+    text = `При ${managers} менеджерах каждый несёт около ${hoursPerManager.toFixed(1).replace('.', ',')} полезного часа нагрузки за день. Это покрывает расчётные 48 часов без дополнительного резерва в смене.`;
+  } else {
+    status = `Резерв: ${reserve} ${reserve === 1 ? 'менеджер' : 'менеджера'} в смене`;
+    title = 'Есть резерв для пиковых периодов';
+    text = `При ${managers} менеджерах каждый несёт около ${hoursPerManager.toFixed(1).replace('.', ',')} полезного часа нагрузки за день. Расчётная потребность — ${requiredPerShift} менеджеров в смене, резерв — ${reserve}.`;
+  }
+  $('#staffHint').textContent = `${status}. ${text}`;
+  $('#recommendTitle').textContent = title;
+  $('#recommendText').textContent = text;
+  $('#modalTitle').textContent = title;
+  $('#modalBody').textContent = `${text} При планировании общего штата учитывайте график: около 10 сотрудников при 5/2 и ориентир 12 с резервом.`;
+}
+
+document.querySelectorAll('[data-period]').forEach((button) => button.addEventListener('click', () => setPeriod(Number(button.dataset.period))));
+document.querySelectorAll('[data-funnel]').forEach((button) => button.addEventListener('click', () => setFunnel(button.dataset.funnel)));
+$('#staffSlider').addEventListener('input', updateStaff);
+
+const modal = $('#modal');
+function openModal() {
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden', 'false');
+  $('#closeModal').focus();
+}
+function closeModal() {
+  modal.classList.remove('open');
+  modal.setAttribute('aria-hidden', 'true');
+  $('#showRecommendation').focus();
+}
+$('#showRecommendation').addEventListener('click', openModal);
+$('#closeModal').addEventListener('click', closeModal);
+$('#doneModal').addEventListener('click', closeModal);
+modal.addEventListener('click', (event) => { if (event.target === modal) closeModal(); });
+document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && modal.classList.contains('open')) closeModal(); });
+
+const navigation = [...document.querySelectorAll('.sidebar .nav[href^="#"]')];
+const sections = navigation.map((link) => $(link.getAttribute('href'))).filter(Boolean);
+if ('IntersectionObserver' in window) {
+  const observer = new IntersectionObserver((entries) => {
+    const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+    if (!visible) return;
+    navigation.forEach((link) => {
+      const active = link.getAttribute('href') === `#${visible.target.id}`;
+      link.classList.toggle('active', active);
+      if (active) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  }, { rootMargin: '-18% 0px -62% 0px', threshold: [0, 0.1, 0.5] });
+  sections.forEach((section) => observer.observe(section));
+}
+
+setPeriod(0);
+setFunnel(funnel);
+updateStaff();
