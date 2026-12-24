@@ -132,6 +132,55 @@ document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && 
 
 const navigation = [...document.querySelectorAll('.sidebar .nav[href^="#"]')];
 const sections = navigation.map((link) => $(link.getAttribute('href'))).filter(Boolean);
+const sidebar = $('#sidebar');
+const menuToggle = $('#menuToggle');
+const sidebarBackdrop = $('#sidebarBackdrop');
+const sidebarClose = $('#sidebarClose');
+let menuReturnFocus = null;
+
+function setMenu(open) {
+  const mobile = window.matchMedia('(max-width: 720px)').matches;
+  sidebar.classList.toggle('open', open);
+  sidebarBackdrop.classList.toggle('open', open);
+  menuToggle.setAttribute('aria-expanded', String(open));
+  menuToggle.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
+  document.body.classList.toggle('menu-open', open);
+  if (mobile) sidebar.setAttribute('aria-hidden', String(!open));
+  else sidebar.removeAttribute('aria-hidden');
+  if (open) {
+    menuReturnFocus = document.activeElement;
+    sidebar.querySelector('.nav.active')?.focus();
+  } else if (menuReturnFocus) {
+    menuReturnFocus.focus();
+  }
+}
+
+menuToggle.addEventListener('click', () => setMenu(menuToggle.getAttribute('aria-expanded') !== 'true'));
+sidebarBackdrop.addEventListener('click', () => setMenu(false));
+sidebarClose.addEventListener('click', () => setMenu(false));
+navigation.forEach((link) => link.addEventListener('click', () => {
+  if (window.matchMedia('(max-width: 720px)').matches) setMenu(false);
+}));
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && sidebar.classList.contains('open')) {
+    setMenu(false);
+  } else if (event.key === 'Tab' && sidebar.classList.contains('open')) {
+    const focusable = [...sidebar.querySelectorAll('button, a[href]')].filter((element) => !element.disabled);
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+});
+window.matchMedia('(max-width: 720px)').addEventListener('change', (event) => {
+  if (!event.matches) setMenu(false);
+});
 if ('IntersectionObserver' in window) {
   const observer = new IntersectionObserver((entries) => {
     const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
@@ -146,6 +195,7 @@ if ('IntersectionObserver' in window) {
   sections.forEach((section) => observer.observe(section));
 }
 
+setMenu(false);
 setPeriod(0);
 setFunnel(funnel);
 updateStaff();
