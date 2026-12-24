@@ -33,7 +33,7 @@ function drawChart() {
     }
     svg += `<circle cx="${x(index)}" cy="${y(item.contacts)}" r="${selected ? 6 : 5}" fill="#fff" stroke="#4778dc" stroke-width="3"/>
       <circle cx="${x(index)}" cy="${y(item.hot)}" r="${selected ? 5 : 4}" fill="#fff" stroke="#38b99b" stroke-width="3"/>
-      <text x="${x(index)}" y="${height + 1}" text-anchor="middle" fill="${selected ? '#285fc6' : '#8996a6'}" font-weight="${selected ? '700' : '400'}" font-size="10">${item.name}</text>`;
+      <text x="${x(index)}" y="${height + 10}" text-anchor="middle" fill="${selected ? '#285fc6' : '#8996a6'}" font-weight="${selected ? '700' : '400'}" font-size="10">${item.name}</text>`;
   });
   $('#flowChart').innerHTML = `${svg}</svg>`;
 }
