@@ -32,10 +32,12 @@ function drawChart() {
       svg += `<circle class="chart-selection" cx="${x(index)}" cy="${y(item.contacts)}" r="10" fill="#4778dc" fill-opacity=".12"/>`;
     }
     svg += `<circle cx="${x(index)}" cy="${y(item.contacts)}" r="${selected ? 6 : 5}" fill="#fff" stroke="#4778dc" stroke-width="3"/>
-      <circle cx="${x(index)}" cy="${y(item.hot)}" r="${selected ? 5 : 4}" fill="#fff" stroke="#38b99b" stroke-width="3"/>
-      <text x="${x(index)}" y="${height + 10}" text-anchor="middle" fill="${selected ? '#285fc6' : '#8996a6'}" font-weight="${selected ? '700' : '400'}" font-size="10">${item.name}</text>`;
+      <circle cx="${x(index)}" cy="${y(item.hot)}" r="${selected ? 5 : 4}" fill="#fff" stroke="#38b99b" stroke-width="3"/>`;
   });
-  $('#flowChart').innerHTML = `${svg}</svg>`;
+  const monthLabels = periods.map((item, index) =>
+    `<span class="chart-month${index === period ? ' selected' : ''}" style="left:${index === 0 ? 1.6 : index === 2 ? 98.4 : 50}%">${item.name}</span>`
+  ).join('');
+  $('#flowChart').innerHTML = `${svg}</svg><div class="chart-months" aria-hidden="true">${monthLabels}</div>`;
 }
 
 function setPeriod(index) {
