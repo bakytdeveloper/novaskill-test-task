@@ -198,19 +198,48 @@ document.addEventListener('keydown', (event) => {
 window.matchMedia('(max-width: 720px)').addEventListener('change', (event) => {
     if (!event.matches) setMenu(false);
 });
-if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver((entries) => {
-        const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (!visible) return;
-        navigation.forEach((link) => {
-            const active = link.getAttribute('href') === `#${visible.target.id}`;
-            link.classList.toggle('active', active);
-            if (active) link.setAttribute('aria-current', 'location');
-            else link.removeAttribute('aria-current');
-        });
-    }, {rootMargin: '-18% 0px -62% 0px', threshold: [0, 0.1, 0.5]});
-    sections.forEach((section) => observer.observe(section));
+// Keep the sidebar state synchronized with the section nearest the reading position.
+// The overview is a real, separate section (the intro), not the entire <main> wrapper.
+let navigationFrame = 0;
+function updateActiveNavigation() {
+    navigationFrame = 0;
+    if (!sections.length) return;
+
+    const activationLine = Math.min(window.innerHeight * 0.32, 220);
+    let currentSection = sections[0];
+
+    for (const section of sections) {
+        if (section.getBoundingClientRect().top <= activationLine) {
+            currentSection = section;
+        } else {
+            break;
+        }
+    }
+
+    // At the very bottom, the final section is current even if it is shorter
+    // than the viewport and its top has not crossed the activation line.
+    if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+        currentSection = sections[sections.length - 1];
+    }
+
+    navigation.forEach((link) => {
+        const active = link.getAttribute('href') === `#${currentSection.id}`;
+        link.classList.toggle('active', active);
+        if (active) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+    });
 }
+
+function scheduleNavigationUpdate() {
+    if (navigationFrame) return;
+    navigationFrame = window.requestAnimationFrame(updateActiveNavigation);
+}
+
+window.addEventListener('scroll', scheduleNavigationUpdate, {passive: true});
+window.addEventListener('resize', scheduleNavigationUpdate);
+window.addEventListener('hashchange', scheduleNavigationUpdate);
+navigation.forEach((link) => link.addEventListener('click', scheduleNavigationUpdate));
+scheduleNavigationUpdate();
 
 setMenu(false);
 setPeriod(0);
