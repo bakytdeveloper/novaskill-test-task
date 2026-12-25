@@ -79,6 +79,14 @@ function updateStaff() {
     const workloadHours = 48;
     const usefulHoursPerManager = 7;
     const requiredPerShift = Math.ceil(workloadHours / usefulHoursPerManager);
+    // Weekly staffing: 48 h/day × 7 days = 336 productive hours/week.
+    // One employee provides 7 h × 6 shifts = 42 h/week (or 35 h at 5/2).
+    const weeklyWorkload = workloadHours * 7;
+    const headcountSixShifts = Math.ceil(weeklyWorkload / (usefulHoursPerManager * 6));
+    const headcountFiveTwo = Math.ceil(weeklyWorkload / (usefulHoursPerManager * 5));
+    // The task does not prescribe a reserve percentage; 20% is shown only as an
+    // explicitly labelled planning scenario, not as a source-data requirement.
+    const headcountWithIllustrativeReserve = Math.ceil(headcountSixShifts * 1.2);
     const hoursPerManager = workloadHours / managers;
     const coverage = Math.min(100, Math.round(managers * usefulHoursPerManager / workloadHours * 100));
     const reserve = managers - requiredPerShift;
@@ -103,11 +111,12 @@ function updateStaff() {
         title = 'Есть резерв для пиковых периодов';
         text = `При ${managers} менеджерах каждый несёт около ${hoursPerManager.toFixed(1).replace('.', ',')} полезного часа нагрузки за день. Расчётная потребность — ${requiredPerShift} менеджеров в смене, резерв — ${reserve}.`;
     }
-    $('#staffHint').textContent = `${status}. ${text}`;
+    const staffingNote = `Полный штат: ${headcountSixShifts} сотрудников при 6 сменах в неделю; ${headcountFiveTwo} при графике 5/2. Условный резерв 20% к графику 6 смен — ${headcountWithIllustrativeReserve} сотрудников.`;
+    $('#staffHint').textContent = `${status}. ${text} ${staffingNote}`;
     $('#recommendTitle').textContent = title;
     $('#recommendText').textContent = text;
     $('#modalTitle').textContent = title;
-    $('#modalBody').textContent = `${text} При планировании общего штата учитывайте график: около 10 сотрудников при 5/2 и ориентир 12 с резервом.`;
+    $('#modalBody').textContent = `${text} ${staffingNote} В ТЗ процент резерва не задан; 20% приведены только как дополнительный сценарий планирования.`;
 }
 
 document.querySelectorAll('[data-period]').forEach((button) => button.addEventListener('click', () => setPeriod(Number(button.dataset.period))));
